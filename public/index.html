@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smash Club — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .login-features{margin-top:48px;display:flex;flex-direction:column;gap:18px}
+    .feat{display:flex;align-items:flex-start;gap:12px}
+    .feat-icon{width:36px;height:36px;border-radius:8px;background:rgba(93,202,133,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .feat-icon i{font-size:17px;color:var(--green-400)}
+    .feat-title{font-size:0.875rem;font-weight:500;color:#fff}
+    .feat-desc{font-size:0.8rem;color:var(--green-300);margin-top:1px;line-height:1.5}
+    .error-msg{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 12px;border-radius:8px;font-size:0.825rem;margin-bottom:14px;display:none}
+  </style>
+</head>
+<body>
+<div class="login-shell">
+  <div class="login-left">
+    <div>
+      <div class="login-logo">Smash<span>Club</span></div>
+      <div class="login-tagline">The coaching platform built for badminton academies. Track every player, every shot, every session.</div>
+    </div>
+    <div class="login-features">
+      <div class="feat">
+        <div class="feat-icon"><i class="ti ti-users"></i></div>
+        <div><div class="feat-title">Manage 150+ players</div><div class="feat-desc">Track progress, shots and badges across your whole academy in one place.</div></div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><i class="ti ti-bolt"></i></div>
+        <div><div class="feat-title">Quick rate mode</div><div class="feat-desc">Rate every player in minutes after a session — no clicking through profiles.</div></div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><i class="ti ti-trophy"></i></div>
+        <div><div class="feat-title">Player dashboards</div><div class="feat-desc">Students see their rank, progress, badges and goals in one screen.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-form">
+      <h2>Welcome back</h2>
+      <p>Sign in to your Smash Club account</p>
+
+      <div style="margin-bottom:18px;margin-top:20px">
+        <label style="margin-bottom:8px">I am a…</label>
+        <div class="role-select">
+          <div class="role-opt selected" id="role-coach" onclick="selectRole('coach')">
+            <div class="role-opt-icon"><i class="ti ti-whistle"></i></div>
+            <div class="role-opt-label">Coach</div>
+          </div>
+          <div class="role-opt" id="role-player" onclick="selectRole('player')">
+            <div class="role-opt-icon"><i class="ti ti-run"></i></div>
+            <div class="role-opt-label">Player</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="error-msg" class="error-msg">Incorrect email or password. Try again.</div>
+
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input type="email" id="email" placeholder="you@smashclub.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+
+      <button class="btn btn-primary w-full" style="justify-content:center;padding:11px" onclick="doLogin()">
+        Sign in <i class="ti ti-arrow-right"></i>
+      </button>
+
+      <div style="margin-top:20px;padding:14px;background:var(--ink-7);border-radius:10px;font-size:0.8rem;color:var(--ink-4)">
+        <strong style="color:var(--ink-3);display:block;margin-bottom:6px">Demo credentials</strong>
+        <div style="margin-bottom:3px"><span style="color:var(--ink-3)">Coach:</span> coach@smashclub.com / coach123</div>
+        <div><span style="color:var(--ink-3)">Player:</span> jamie@smashclub.com / player123</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedRole = 'coach';
+function selectRole(r){
+  selectedRole=r;
+  document.getElementById('role-coach').classList.toggle('selected',r==='coach');
+  document.getElementById('role-player').classList.toggle('selected',r==='player');
+}
+function doLogin(){
+  const email=document.getElementById('email').value.trim();
+  const pass=document.getElementById('password').value.trim();
+  const err=document.getElementById('error-msg');
+  const valid=(selectedRole==='coach'&&email==='coach@smashclub.com'&&pass==='coach123')||(selectedRole==='player'&&email==='jamie@smashclub.com'&&pass==='player123');
+  if(valid){err.style.display='none';window.location.href=selectedRole==='coach'?'coach.html':'student.html';}
+  else{err.style.display='block';}
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+});
+</script>
+</body>
+</html>

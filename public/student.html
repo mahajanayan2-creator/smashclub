@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smash Club — My Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-title">SmashClub</div>
+      <div class="sidebar-logo-sub">Jamie Lee</div>
+    </div>
+    <button class="nav-item active" onclick="navTo('view-dash','My dashboard','Your academy progress at a glance',this)"><i class="ti ti-home nav-icon"></i><span>My dashboard</span></button>
+    <button class="nav-item" onclick="navTo('view-shots','My shots','Shot ratings updated by your coach',this)"><i class="ti ti-target nav-icon"></i><span>My shots</span></button>
+    <button class="nav-item" onclick="navTo('view-badges','Badges','Achievements you have earned',this);renderBadges()"><i class="ti ti-medal nav-icon"></i><span>Badges</span></button>
+    <button class="nav-item" onclick="navTo('view-goals','Goals','Targets set with your coach',this)"><i class="ti ti-check nav-icon"></i><span>Goals</span></button>
+    <button class="nav-item" onclick="navTo('view-board','Leaderboard','How you rank in the academy',this);renderBoard()"><i class="ti ti-trophy nav-icon"></i><span>Leaderboard</span></button>
+    <button class="nav-item" onclick="navTo('view-feed','Club feed','Recent achievements from the club',this);renderFeed()"><i class="ti ti-speakerphone nav-icon"></i><span>Club feed</span></button>
+    <div class="sidebar-footer">
+      <button class="nav-item" onclick="window.location.href='index.html'" style="width:100%"><i class="ti ti-logout nav-icon"></i><span>Sign out</span></button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <div id="top-bar-title">
+        <div class="page-title">My dashboard</div>
+        <div class="page-sub">Welcome back, Jamie</div>
+      </div>
+      <div class="avatar" style="width:36px;height:36px;font-size:0.8rem;background:#e8f5e9;color:#1b5e20">JL</div>
+    </div>
+
+    <div class="page-area">
+      <div id="view-dash" class="view active">
+        <div id="dash-hero" class="player-hero"></div>
+        <div class="grid-3 mb-5" id="dash-stats"></div>
+        <div class="flex gap-5" style="align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <h3 class="mb-3">My progress</h3>
+            <div class="card mb-4" style="padding:16px"><div style="position:relative;height:160px"><canvas id="progress-chart" role="img" aria-label="6-week progress">Progress data.</canvas></div></div>
+            <h3 class="mb-3">My goals</h3>
+            <div class="card" style="padding:12px 16px" id="dash-goals"></div>
+          </div>
+          <div style="width:280px;flex-shrink:0">
+            <h3 class="mb-3">Next badges</h3>
+            <div id="dash-badges-preview"></div>
+            <button class="btn btn-ghost btn-sm w-full mt-2" onclick="navTo('view-badges','Badges','',document.querySelector('[onclick*=view-badges]'));renderBadges()">See all badges →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-shots" class="view">
+        <h3 class="mb-2">My shot ratings</h3>
+        <p class="mb-4">Your coach updates these after each session. Focus on your weakest areas.</p>
+        <div id="shots-content"></div>
+      </div>
+
+      <div id="view-badges" class="view">
+        <h3 class="mb-2">My badges</h3>
+        <p class="mb-4">Earn badges by improving your game. Some are awarded by your coach.</p>
+        <div class="badge-grid" id="badges-grid"></div>
+      </div>
+
+      <div id="view-goals" class="view">
+        <h3 class="mb-2">My goals</h3>
+        <p class="mb-4">Goals are set with your coach. Tick them off as you achieve them.</p>
+        <div id="goals-list"></div>
+        <div class="card mt-4" style="background:var(--green-50);border-color:var(--green-200);padding:14px 16px">
+          <div class="flex items-center gap-3"><i class="ti ti-info-circle" style="font-size:18px;color:var(--green-600);flex-shrink:0"></i><div class="text-sm" style="color:var(--green-700)">Goals are reviewed with your coach each session. Speak to them to update your targets.</div></div>
+        </div>
+      </div>
+
+      <div id="view-board" class="view">
+        <h3 class="mb-2">Leaderboard</h3>
+        <p class="mb-4">See how you rank. Points are based on your shot ratings.</p>
+        <div class="flex gap-2 mb-4 flex-wrap">
+          <button class="btn btn-ghost btn-sm lf-btn active" onclick="setLF('all',this)">All levels</button>
+          <button class="btn btn-ghost btn-sm lf-btn" onclick="setLF('beginner',this)">Beginner</button>
+          <button class="btn btn-ghost btn-sm lf-btn" onclick="setLF('inter',this)">Intermediate</button>
+          <button class="btn btn-ghost btn-sm lf-btn" onclick="setLF('advanced',this)">Advanced</button>
+          <button class="btn btn-ghost btn-sm lf-btn" onclick="setLF('elite',this)">Elite</button>
+        </div>
+        <div id="board-list"></div>
+      </div>
+
+      <div id="view-feed" class="view">
+        <h3 class="mb-4">Club feed</h3>
+        <div class="card" style="padding:14px 16px" id="feed-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+const ME=players[0];
+let lbFilter='all', progChart=null;
+
+function navTo(viewId,title,sub,el){
+  showView(viewId);
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  $('top-bar-title').innerHTML=`<div class="page-title">${title}</div><div class="page-sub">${sub||'Welcome back, Jamie'}</div>`;
+}
+
+function renderDash(){
+  const p=ME;
+  const sorted=players.slice().sort((a,b)=>totalPts(b)-totalPts(a));
+  const rank=sorted.findIndex(x=>x.id===p.id)+1;
+  const total=totalPts(p);const avg=allAvg(p.shots);
+  const earned=BADGE_DEFS.filter(bd=>getBadgeStatus(p,bd).earned);
+  const nextBd=BADGE_DEFS.find(bd=>!getBadgeStatus(p,bd).earned&&bd.key!=='manual');
+  const nextPct=nextBd?Math.round(getBadgeStatus(p,nextBd).pct*100):100;
+  $('dash-hero').innerHTML=`<div class="flex justify-between items-start"><div><div style="font-size:0.8rem;color:var(--green-300);margin-bottom:6px;letter-spacing:0.03em">YOUR RANKING</div><div class="hero-rank">#${rank}</div><div class="hero-rank-label">out of 150 players</div><div class="hero-pts">${total} points · avg ${avg}★${p.streak>=2?' · '+p.streak+'-session streak 🔥':''}</div>${nextBd?`<div class="next-badge-label">Next badge: <strong style="color:#fff">${nextBd.name}</strong> — ${nextPct}% there</div><div class="next-badge-track" style="width:200px"><div class="next-badge-fill" style="width:${nextPct}%"></div></div>`:'<div class="hero-pts" style="margin-top:8px">All badges earned!</div>'}</div><div style="text-align:right">${avatarHTML(p,64,'1.3rem')}<div style="margin-top:8px">${levelBadgeHTML(p.level)}</div><div style="font-size:0.75rem;color:var(--green-300);margin-top:6px">${earned.length} badge${earned.length!==1?'s':''} earned</div></div></div>`;
+  $('dash-stats').innerHTML=[{label:'My points',value:total,sub:'total'},{label:'Sessions',value:p.sessCount,sub:'attended'},{label:'Avg rating',value:avg+'★',sub:'all shots'}].map(s=>`<div class="stat-card"><div class="stat-label">${s.label}</div><div class="stat-value">${s.value}</div><div class="stat-sub">${s.sub}</div></div>`).join('');
+  $('dash-goals').innerHTML=p.goals.map(g=>`<div class="flex items-center gap-3 py-2" style="border-bottom:1px solid var(--ink-7)"><div style="width:20px;height:20px;border-radius:50%;background:${g.done?'var(--green-400)':'var(--ink-6)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">${g.done?'<i class="ti ti-check" style="font-size:11px;color:#fff"></i>':''}</div><div class="text-sm${g.done?' text-muted':''}" style="${g.done?'text-decoration:line-through':''}">${g.text}</div></div>`).join('')||'<div class="text-sm text-muted">No goals yet — ask your coach</div>';
+  const unearned=BADGE_DEFS.filter(bd=>!getBadgeStatus(p,bd).earned&&bd.key!=='manual').sort((a,b)=>getBadgeStatus(p,b).pct-getBadgeStatus(p,a).pct).slice(0,3);
+  $('dash-badges-preview').innerHTML=unearned.map(bd=>{const pct=Math.round(getBadgeStatus(p,bd).pct*100);return`<div class="card mb-2 card-sm flex items-center gap-3"><div style="width:36px;height:36px;border-radius:50%;background:var(--ink-7);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ${bd.icon}" style="font-size:16px;color:var(--ink-4)"></i></div><div style="flex:1;min-width:0"><div class="font-medium text-sm">${bd.name}</div><div class="text-xs text-muted">${bd.desc}</div><div class="progress-track mt-2"><div class="progress-fill" style="width:${pct}%"></div></div><div class="text-xs text-muted mt-1">${pct}% complete</div></div></div>`;}).join('')+(earned.length?`<div class="text-sm text-green mt-2"><i class="ti ti-medal"></i> ${earned.length} badge${earned.length!==1?'s':''} already earned</div>`:'');
+  setTimeout(()=>{const ctx=$('progress-chart');if(!ctx)return;if(progChart){progChart.destroy();progChart=null;}const isDark=matchMedia('(prefers-color-scheme:dark)').matches;progChart=new Chart(ctx,{type:'line',data:{labels:p.history.map(h=>h.week),datasets:[{label:'Avg',data:p.history.map(h=>h.avg),borderColor:'#5dca85',backgroundColor:'rgba(93,202,133,0.08)',tension:0.35,pointBackgroundColor:'#5dca85',pointRadius:4,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:1,max:5,ticks:{stepSize:1,font:{size:11},color:isDark?'#9ca3af':'#6b7280'},grid:{color:isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)'}},x:{ticks:{font:{size:11},color:isDark?'#9ca3af':'#6b7280'},grid:{display:false}}}}});},60);
+}
+
+function renderShots(){
+  $('shots-content').innerHTML=Object.entries(ME.shots).map(([cat,obj])=>`<div class="shot-category mb-3"><div class="shot-cat-header" onclick="togAccordion(this)"><span>${cat} <span class="text-xs text-muted">(avg ${catAvg(ME.shots,cat)}★)</span></span><i class="ti ti-chevron-down toggle-icon" style="font-size:14px;color:var(--ink-4);transition:transform 0.2s"></i></div><div class="shot-cat-body open">${Object.entries(obj).map(([sh,v])=>`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--ink-7)"><div style="font-size:0.825rem;color:var(--ink);width:120px;flex-shrink:0">${sh}</div><div class="stars">${[1,2,3,4,5].map(n=>`<span class="star readonly${n<=v?' lit':''}">★</span>`).join('')}</div><div class="text-xs text-muted" style="margin-left:8px">${v}/5</div><div class="progress-track" style="flex:1;margin-left:10px;max-width:120px"><div class="progress-fill" style="width:${v/5*100}%"></div></div></div>`).join('')}</div></div>`).join('');
+}
+
+function renderBadges(){
+  $('badges-grid').innerHTML=BADGE_DEFS.map(bd=>{const st=getBadgeStatus(ME,bd);return`<div class="badge-tile${st.earned?' earned':''}"><div class="badge-tile-icon"><i class="ti ${bd.icon}" style="font-size:22px"></i></div><div class="badge-tile-name">${bd.name}</div><div class="badge-tile-pct">${st.earned?'✓ Earned':bd.key==='manual'?'Coach award':Math.round(st.pct*100)+'%'}</div>${!st.earned&&st.pct>0?`<div class="progress-track mt-2"><div class="progress-fill" style="width:${Math.round(st.pct*100)}%"></div></div>`:''}<div class="text-xs text-muted mt-1" style="font-size:0.7rem">${bd.desc}</div></div>`;}).join('');
+}
+
+function renderGoals(){
+  $('goals-list').innerHTML=ME.goals.map(g=>`<div class="card mb-3 card-sm flex items-center gap-3"><div style="width:28px;height:28px;border-radius:50%;background:${g.done?'var(--green-400)':'var(--ink-6)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">${g.done?'<i class="ti ti-check" style="font-size:13px;color:#fff"></i>':''}</div><div style="flex:1"><div class="font-medium text-sm${g.done?' text-muted':''}" style="${g.done?'text-decoration:line-through':''}">${g.text}</div><div class="text-xs text-muted mt-1">${g.done?'Completed':'In progress'}</div></div>${g.done?'<span class="badge badge-green">Done</span>':''}</div>`).join('')||'<div class="text-sm text-muted">No goals yet — speak to your coach</div>';
+}
+
+function setLF(f,el){lbFilter=f;document.querySelectorAll('.lf-btn').forEach(b=>b.classList.remove('active'));if(el)el.classList.add('active');renderBoard();}
+function renderBoard(){
+  const list=players.filter(p=>lbFilter==='all'||p.level===lbFilter).sort((a,b)=>totalPts(b)-totalPts(a));
+  const max=totalPts(list[0])||1;
+  $('board-list').innerHTML=list.map((p,i)=>{const isMe=p.id===ME.id;return`<div class="lb-row" style="${isMe?'background:var(--green-50);border-color:var(--green-300);':''}"><div style="width:28px;text-align:center;font-size:1.1rem">${i===0?'🥇':i===1?'🥈':i===2?'🥉':`<span class="text-muted text-sm">${i+1}</span>`}</div>${avatarHTML(p,36)}<div style="flex:1;min-width:0"><div class="font-medium text-sm${isMe?' text-green':''}">${p.fn} ${p.ln}${isMe?' (you)':''}</div><div class="flex items-center gap-2 mt-1"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:${Math.round(totalPts(p)/max*100)}%"></div></div>${levelBadgeHTML(p.level)}</div></div><div class="font-semi text-sm${isMe?' text-green':''}">${totalPts(p)}</div></div>`;}).join('');
+}
+
+function renderFeed(){
+  $('feed-list').innerHTML=feedItems.map(f=>{const p=f.pid>=0?players[f.pid]:null;return`<div class="feed-item"><div class="feed-dot" style="background:${f.iconBg};width:36px;height:36px">${p?avatarHTML(p,36,'0.7rem'):`<i class="ti ${f.icon}" style="font-size:15px;color:${f.iconColor}"></i>`}</div><div style="flex:1;min-width:0"><div class="text-sm" style="line-height:1.5">${f.text}</div><div class="text-xs text-muted mt-1">${f.time}</div></div></div>`;}).join('');
+}
+
+renderDash();renderShots();renderGoals();
+</script>
+</body>
+</html>

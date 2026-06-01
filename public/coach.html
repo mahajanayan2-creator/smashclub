@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smash Club — Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-title">SmashClub</div>
+      <div class="sidebar-logo-sub">Coach dashboard</div>
+    </div>
+    <button class="nav-item active" data-view="view-home"       onclick="navTo('view-home','Home','Good to have you back, Coach',this)"><i class="ti ti-home nav-icon"></i><span>Home</span></button>
+    <button class="nav-item"        data-view="view-players"    onclick="navTo('view-players','Players','150 registered members',this);renderPlayers()"><i class="ti ti-users nav-icon"></i><span>Players</span></button>
+    <button class="nav-item"        data-view="view-quickrate"  onclick="navTo('view-quickrate','Quick rate','Rate players fast after a session',this);initQR()"><i class="ti ti-bolt nav-icon"></i><span>Quick rate</span></button>
+    <button class="nav-item"        data-view="view-sessions"   onclick="navTo('view-sessions','Sessions','Log and review training sessions',this);renderSessions()"><i class="ti ti-calendar nav-icon"></i><span>Sessions</span></button>
+    <button class="nav-item"        data-view="view-squads"     onclick="navTo('view-squads','Squads','Manage your training groups',this);renderSquads()"><i class="ti ti-layout-grid nav-icon"></i><span>Squads</span></button>
+    <button class="nav-item"        data-view="view-leaderboard"onclick="navTo('view-leaderboard','Leaderboard','See who is leading the academy',this);renderLB()"><i class="ti ti-trophy nav-icon"></i><span>Leaderboard</span></button>
+    <button class="nav-item"        data-view="view-feed"       onclick="navTo('view-feed','Club feed','Recent achievements and activity',this);renderFeed()"><i class="ti ti-speakerphone nav-icon"></i><span>Club feed</span></button>
+    <div class="sidebar-footer">
+      <button class="nav-item" onclick="window.location.href='index.html'" style="width:100%"><i class="ti ti-logout nav-icon"></i><span>Sign out</span></button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <div id="top-bar-title">
+        <div class="page-title">Home</div>
+        <div class="page-sub">Good to have you back, Coach</div>
+      </div>
+      <div class="avatar" style="width:36px;height:36px;font-size:0.8rem;background:#1a3a2a;color:#7fbf9f">C</div>
+    </div>
+
+    <div class="page-area">
+      <div id="view-home" class="view active">
+        <div class="grid-4 mb-5" id="home-stats"></div>
+        <div id="home-alerts" class="mb-4"></div>
+        <div class="flex gap-5" style="align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <h3 class="mb-3">Top players</h3>
+            <div class="card" style="padding:0;overflow:hidden" id="home-top-players"></div>
+          </div>
+          <div style="width:280px;flex-shrink:0">
+            <h3 class="mb-3">Recent activity</h3>
+            <div class="card" style="padding:14px 16px" id="home-feed"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-players" class="view">
+        <div id="players-list-view">
+          <div class="flex gap-2 mb-4 flex-wrap">
+            <input type="text" id="player-search" placeholder="Search players…" style="width:220px" oninput="renderPlayers()">
+            <button class="btn btn-ghost btn-sm pf-btn active" onclick="setPF('all',this)">All</button>
+            <button class="btn btn-ghost btn-sm pf-btn" onclick="setPF('beginner',this)">Beginner</button>
+            <button class="btn btn-ghost btn-sm pf-btn" onclick="setPF('inter',this)">Intermediate</button>
+            <button class="btn btn-ghost btn-sm pf-btn" onclick="setPF('advanced',this)">Advanced</button>
+            <button class="btn btn-ghost btn-sm pf-btn" onclick="setPF('elite',this)">Elite</button>
+            <button class="btn btn-ghost btn-sm pf-btn" onclick="setPF('trial',this)">Trial</button>
+          </div>
+          <div id="upgrade-alert-banner"></div>
+          <div class="card" style="padding:0;overflow:hidden"><div id="player-list"></div></div>
+        </div>
+        <div id="player-detail-view" style="display:none"></div>
+      </div>
+
+      <div id="view-quickrate" class="view">
+        <div class="qr-wrap">
+          <h3 class="mb-2">Quick rate</h3>
+          <p class="mb-4 text-muted">Rate one shot across all players — fast. Use this after every session.</p>
+          <div class="qr-card" id="qr-card"></div>
+        </div>
+      </div>
+
+      <div id="view-sessions" class="view">
+        <div class="flex items-center justify-between mb-4">
+          <h3>Sessions</h3>
+          <button class="btn btn-primary btn-sm" onclick="openNewSessionModal()"><i class="ti ti-plus"></i> Log session</button>
+        </div>
+        <div id="sessions-list"></div>
+      </div>
+
+      <div id="view-squads" class="view">
+        <div class="flex items-center justify-between mb-4">
+          <h3>Squads</h3>
+          <button class="btn btn-primary btn-sm" onclick="openNewSquadModal()"><i class="ti ti-plus"></i> New squad</button>
+        </div>
+        <div id="squads-list"></div>
+      </div>
+
+      <div id="view-leaderboard" class="view">
+        <div class="flex gap-2 mb-4 flex-wrap">
+          <button class="btn btn-ghost btn-sm lf-btn active" onclick="setLF('all',this)">All levels</button>
+          <button class="btn btn-ghost btn-sm lf-btn" onclick="setLF('beginner',this)">Beginner</button>
+          <button class="btn btn-ghost btn-sm lf-btn" onclick="setLF('inter',this)">Intermediate</button>
+          <button class="btn btn-ghost btn-sm lf-btn" onclick="setLF('advanced',this)">Advanced</button>
+          <button class="btn btn-ghost btn-sm lf-btn" onclick="setLF('elite',this)">Elite</button>
+        </div>
+        <div id="lb-list"></div>
+      </div>
+
+      <div id="view-feed" class="view">
+        <h3 class="mb-4">Club feed</h3>
+        <div class="card" style="padding:14px 16px" id="feed-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+let pFilter='all', lbFilter='all', currentPid=null, progChart=null;
+const allShotsFlat=Object.entries(SHOT_CATS).flatMap(([c,sl])=>sl.map(sh=>({cat:c,shot:sh})));
+let qrIdx=0, qrShot=null, qrPlayerList=[];
+
+function navTo(viewId,title,sub,el){
+  showView(viewId);
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  $('top-bar-title').innerHTML=`<div class="page-title">${title}</div><div class="page-sub">${sub}</div>`;
+}
+
+function renderHome(){
+  const upgradeCount=players.filter(shouldUpgrade).length;
+  const trialCount=players.filter(p=>p.isTrial).length;
+  const totalBadges=players.reduce((a,p)=>a+BADGE_DEFS.filter(bd=>getBadgeStatus(p,bd).earned).length,0);
+  $('home-stats').innerHTML=[{label:'Players',value:150,sub:'registered'},{label:'Squads',value:squads.length,sub:'training groups'},{label:'Badges awarded',value:totalBadges,sub:'across academy'},{label:'Sessions',value:sessions.length,sub:'logged'}].map(s=>`<div class="stat-card"><div class="stat-label">${s.label}</div><div class="stat-value">${s.value}</div><div class="stat-sub">${s.sub}</div></div>`).join('');
+  let alerts='';
+  if(upgradeCount)alerts+=`<div class="alert alert-amber" onclick="setPF('all',document.querySelector('.pf-btn'));navTo('view-players','Players','150 registered members',document.querySelector('[data-view=view-players]'));renderPlayers()"><i class="ti ti-arrow-up-circle"></i><strong>${upgradeCount} player${upgradeCount>1?'s':''}</strong> may be ready to level up</div>`;
+  if(trialCount)alerts+=`<div class="alert alert-amber"><i class="ti ti-clock"></i><strong>${trialCount} trial player${trialCount>1?'s':''}</strong> — review their progress</div>`;
+  alerts+=`<div class="alert alert-green" onclick="navTo('view-quickrate','Quick rate','Rate players fast after a session',document.querySelector('[data-view=view-quickrate]'));initQR()"><i class="ti ti-bolt"></i>Quick rate mode — rate your squad in minutes</div>`;
+  $('home-alerts').innerHTML=alerts;
+  const sorted=players.slice().sort((a,b)=>totalPts(b)-totalPts(a)).slice(0,5);
+  $('home-top-players').innerHTML=sorted.map((p,i)=>`<div class="player-row${shouldUpgrade(p)?' upgrade':''}" onclick="openPlayer(${p.id})"><div style="width:22px;font-size:1rem;text-align:center;flex-shrink:0">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'<span class="text-muted text-sm">'+(i+1)+'</span>'}</div>${avatarHTML(p,38)}<div style="flex:1;min-width:0"><div class="font-medium text-sm truncate">${p.fn} ${p.ln}</div><div class="text-xs text-muted mt-1">${p.level} · avg ${allAvg(p.shots)}★</div></div><div class="font-semi text-sm text-green">${totalPts(p)} pts</div></div>`).join('');
+  $('home-feed').innerHTML=feedItems.slice(0,4).map(f=>{const p=f.pid>=0?players[f.pid]:null;return`<div class="feed-item"><div class="feed-dot" style="background:${f.iconBg}">${p?avatarHTML(p,36,'0.7rem'):`<i class="ti ${f.icon}" style="font-size:15px;color:${f.iconColor}"></i>`}</div><div style="flex:1;min-width:0"><div class="text-sm" style="line-height:1.5">${f.text}</div><div class="text-xs text-muted mt-1">${f.time}</div></div></div>`;}).join('');
+}
+
+function setPF(f,el){pFilter=f;document.querySelectorAll('.pf-btn').forEach(b=>b.classList.remove('active'));if(el)el.classList.add('active');renderPlayers();}
+
+function renderPlayers(){
+  const q=($('player-search')?.value||'').toLowerCase();
+  const list=players.filter(p=>{const m=(p.fn+' '+p.ln).toLowerCase().includes(q);const lv=pFilter==='all'||(pFilter==='trial'&&p.isTrial)||(!p.isTrial&&p.level===pFilter);return m&&lv;}).sort((a,b)=>totalPts(b)-totalPts(a));
+  const upgrades=list.filter(shouldUpgrade);
+  $('upgrade-alert-banner').innerHTML=upgrades.length&&pFilter==='all'?`<div class="alert alert-amber mb-3"><i class="ti ti-arrow-up-circle"></i>${upgrades.length} player${upgrades.length>1?'s':''} ready to level up</div>`:'';
+  $('player-list').innerHTML=list.map(p=>{const up=shouldUpgrade(p);return`<div class="player-row${up?' upgrade':''}" onclick="openPlayer(${p.id})">${avatarHTML(p,40)}<div style="flex:1;min-width:0"><div class="flex items-center gap-2 flex-wrap"><span class="font-medium text-sm">${p.fn} ${p.ln}</span>${up?'<span class="badge badge-amber">Level up</span>':''}${p.isTrial?'<span class="badge badge-trial">Trial</span>':''}${p.streak>=2?`<span class="text-xs" style="color:#f59e0b"><i class="ti ti-flame"></i>${p.streak}</span>`:''}</div><div class="text-xs text-muted mt-1">${p.isTrial?'trial':p.level} · ${totalPts(p)} pts · avg ${allAvg(p.shots)}★</div><div class="mt-2">${sparklineHTML(p.history)}</div></div><div class="flex flex-col items-center gap-2">${levelBadgeHTML(p.isTrial?'trial':p.level)}<div class="text-xs text-muted">${BADGE_DEFS.filter(bd=>getBadgeStatus(p,bd).earned).length} badges</div></div></div>`;}).join('')||'<div style="text-align:center;padding:32px;color:var(--ink-4);font-size:0.875rem">No players found</div>';
+}
+
+function openPlayer(id){
+  currentPid=id;
+  $('players-list-view').style.display='none';
+  $('player-detail-view').style.display='block';
+  renderPlayerDetail();
+}
+function closePlayer(){
+  $('players-list-view').style.display='';
+  $('player-detail-view').style.display='none';
+  renderPlayers();
+}
+
+function renderPlayerDetail(){
+  const p=players[currentPid];
+  const earned=BADGE_DEFS.filter(bd=>getBadgeStatus(p,bd).earned).length;
+  $('player-detail-view').innerHTML=`
+    <button class="btn btn-ghost btn-sm mb-4" onclick="closePlayer()"><i class="ti ti-arrow-left"></i> All players</button>
+    <div class="flex gap-4 items-center mb-5 pb-4" style="border-bottom:1px solid var(--ink-6)">
+      ${avatarHTML(p,56,'1rem')}
+      <div style="flex:1">
+        <div class="flex items-center gap-2 flex-wrap"><h2>${p.fn} ${p.ln}</h2>${levelBadgeHTML(p.isTrial?'trial':p.level)}${shouldUpgrade(p)?`<span class="badge badge-amber"><i class="ti ti-arrow-up"></i> Ready: ${nextLevel(p.level)}</span>`:''}</div>
+        <div class="text-sm text-muted mt-1">Squad: ${squads.find(s=>s.members.includes(p.id))?.name||'Unassigned'} · ${p.streak>=2?p.streak+'-session streak 🔥':p.sessCount+' sessions'}</div>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn btn-ghost btn-sm" onclick="awardBadgeModal(${p.id})"><i class="ti ti-medal"></i> Award badge</button>
+        <button class="btn btn-primary btn-sm" onclick="saveDetail(${p.id})"><i class="ti ti-check"></i> Save</button>
+      </div>
+    </div>
+    <div class="grid-4 mb-5">
+      <div class="stat-card"><div class="stat-label">Total points</div><div class="stat-value">${totalPts(p)}</div><div class="stat-sub">${p.bonusPts>0?'+'+p.bonusPts+' bonus':' '}</div></div>
+      <div class="stat-card"><div class="stat-label">Avg rating</div><div class="stat-value">${allAvg(p.shots)}★</div><div class="stat-sub">all shots</div></div>
+      <div class="stat-card"><div class="stat-label">Badges</div><div class="stat-value">${earned}/${BADGE_DEFS.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Bonus pts</div><input type="number" id="bonus-pts-${p.id}" value="${p.bonusPts}" min="0" style="width:70px;padding:4px 8px;font-size:0.875rem;margin-top:4px"><div class="stat-sub">attendance etc.</div></div>
+    </div>
+    <div class="flex gap-5" style="align-items:flex-start">
+      <div style="flex:1;min-width:0">
+        <h3 class="mb-3">Shot ratings</h3>
+        ${Object.entries(p.shots).map(([cat,obj])=>`<div class="shot-category"><div class="shot-cat-header" onclick="togAccordion(this)"><span>${cat} <span class="text-muted text-xs">(avg ${catAvg(p.shots,cat)}★)</span></span><i class="ti ti-chevron-down toggle-icon" style="font-size:14px;color:var(--ink-4);transition:transform 0.2s"></i></div><div class="shot-cat-body open">${Object.entries(obj).map(([sh,v])=>`<div class="shot-row-item"><div class="shot-name">${sh}</div><div class="stars">${[1,2,3,4,5].map(n=>`<span class="star${n<=v?' lit':''}" onclick="setStar(${p.id},'${cat}','${sh}',${n})">★</span>`).join('')}</div><div class="text-xs text-muted" style="margin-left:6px">${v}/5</div></div>`).join('')}</div></div>`).join('')}
+        <h3 class="mt-4 mb-3">Goals</h3>
+        <div class="card mb-3" style="padding:12px 16px">
+          ${p.goals.map(g=>`<div class="flex items-center gap-2 py-2" style="border-bottom:1px solid var(--ink-7)"><input type="checkbox" ${g.done?'checked':''} onchange="toggleGoal(${p.id},${g.id})" style="width:auto;flex-shrink:0"><span class="text-sm${g.done?' text-muted':''}" style="${g.done?'text-decoration:line-through':''}">${g.text}</span></div>`).join('')}
+          <div class="flex gap-2 mt-3"><input type="text" id="new-goal-${p.id}" placeholder="Add goal…" style="flex:1;font-size:0.825rem;padding:7px 10px"><button class="btn btn-primary btn-sm" onclick="addGoal(${p.id})">Add</button></div>
+        </div>
+      </div>
+      <div style="width:280px;flex-shrink:0">
+        <h3 class="mb-3">6-week progress</h3>
+        <div class="card mb-4" style="padding:14px"><div style="position:relative;height:130px"><canvas id="prog-chart" role="img" aria-label="Progress chart">Progress data.</canvas></div></div>
+        <h3 class="mb-3">Badges</h3>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px">
+          ${BADGE_DEFS.map(bd=>{const st=getBadgeStatus(p,bd);return`<div class="badge-tile${st.earned?' earned':''}"><div class="badge-tile-icon"><i class="ti ${bd.icon}"></i></div><div class="badge-tile-name">${bd.name}</div><div class="badge-tile-pct">${st.earned?'Earned':Math.round(st.pct*100)+'%'}</div>${!st.earned&&st.pct>0?`<div class="progress-track mt-1"><div class="progress-fill" style="width:${Math.round(st.pct*100)}%"></div></div>`:''}</div>`;}).join('')}
+        </div>
+        <h3 class="mb-2">Coach notes</h3>
+        <textarea id="coach-notes-${p.id}" style="width:100%;min-height:90px;font-size:0.825rem" placeholder="Private notes…">${p.notes}</textarea>
+      </div>
+    </div>`;
+
+  setTimeout(()=>{
+    const ctx=$('prog-chart');if(!ctx)return;
+    if(progChart){progChart.destroy();progChart=null;}
+    const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+    progChart=new Chart(ctx,{type:'line',data:{labels:p.history.map(h=>h.week),datasets:[{label:'Avg',data:p.history.map(h=>h.avg),borderColor:'#5dca85',backgroundColor:'rgba(93,202,133,0.07)',tension:0.35,pointBackgroundColor:'#5dca85',pointRadius:3,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:1,max:5,ticks:{stepSize:1,font:{size:10},color:isDark?'#9ca3af':'#6b7280'},grid:{color:isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)'}},x:{ticks:{font:{size:10},color:isDark?'#9ca3af':'#6b7280'},grid:{display:false}}}}});
+  },60);
+}
+
+function setStar(pid,cat,sh,v){players[pid].shots[cat][sh]=v;document.querySelectorAll(`.stars[data-pid="${pid}"]`);const stars=document.querySelectorAll(`.shot-row-item`);stars.forEach(row=>{const s=row.querySelectorAll('.star');if(s.length&&row.querySelector('.shot-name')?.textContent===sh){s.forEach((st,i)=>st.classList.toggle('lit',i<v));}});}
+function saveDetail(pid){players[pid].bonusPts=parseInt($(`bonus-pts-${pid}`)?.value)||0;players[pid].notes=$(`coach-notes-${pid}`)?.value||'';const btn=document.querySelector('.btn-primary.btn-sm[onclick^="saveDetail"]');if(btn){btn.innerHTML='<i class="ti ti-check"></i> Saved!';setTimeout(()=>{btn.innerHTML='<i class="ti ti-check"></i> Save';},1800);}}
+function addGoal(pid){const inp=$(`new-goal-${pid}`);if(!inp?.value.trim())return;players[pid].goals.push({id:Date.now(),text:inp.value.trim(),done:false});inp.value='';renderPlayerDetail();}
+function toggleGoal(pid,gid){const g=players[pid].goals.find(x=>x.id===gid);if(g)g.done=!g.done;}
+function awardBadgeModal(pid){const p=players[pid];const unearned=BADGE_DEFS.filter(bd=>bd.key==='manual'&&!getBadgeStatus(p,bd).earned);if(!unearned.length){alert('All manual badges already awarded!');return;}showModal(`<h3 class="mb-4">Award a badge</h3>${unearned.map(bd=>`<div class="flex items-center gap-3 mb-3 p-3 card" style="cursor:pointer;border-radius:10px" onclick="doAwardBadge(${pid},'${bd.name}',this.closest('.overlay-backdrop'))"><div style="width:36px;height:36px;border-radius:50%;background:var(--green-50);display:flex;align-items:center;justify-content:center"><i class="ti ${bd.icon}" style="color:var(--green-600)"></i></div><div><div class="font-medium text-sm">${bd.name}</div><div class="text-xs text-muted">${bd.desc}</div></div></div>`).join('')}<button class="btn btn-ghost btn-sm w-full mt-2" onclick="this.closest('.overlay-backdrop').remove()">Cancel</button>`);}
+function doAwardBadge(pid,name,backdrop){if(!players[pid].manualBadges.includes(name)){players[pid].manualBadges.push(name);feedItems.unshift({type:'badge',pid,text:`${players[pid].fn} ${players[pid].ln} earned <strong>${name}</strong>`,time:'just now',icon:'ti-medal',iconBg:'#f0faf4',iconColor:'#1a6640'});showUnlock(name);}if(backdrop)backdrop.remove();renderPlayerDetail();}
+
+function initQR(){qrPlayerList=players.slice();qrIdx=0;qrShot=allShotsFlat[Math.floor(Math.random()*allShotsFlat.length)];renderQR();}
+function renderQR(){
+  if(qrIdx>=qrPlayerList.length){$('qr-card').innerHTML=`<div style="padding:48px 32px;text-align:center"><i class="ti ti-circle-check" style="font-size:3rem;color:var(--green-400)"></i><h3 style="margin-top:12px">All done!</h3><p class="mt-2">You rated ${qrPlayerList.length} players on <strong>${qrShot.shot}</strong></p><button class="btn btn-primary mt-4" onclick="initQR()">Rate another shot</button></div>`;return;}
+  const p=qrPlayerList[qrIdx];const cur=p.shots[qrShot.cat][qrShot.shot];const pct=Math.round((qrIdx/qrPlayerList.length)*100);
+  $('qr-card').innerHTML=`<div style="height:4px;background:var(--ink-6)"><div style="height:4px;background:var(--green-400);width:${pct}%;transition:width 0.3s"></div></div><div style="padding:10px 20px;background:var(--ink-7);border-bottom:1px solid var(--ink-6);display:flex;justify-content:space-between;align-items:center"><div class="text-sm text-muted">Shot: <strong style="color:var(--ink)">${qrShot.shot}</strong> <span class="text-xs">(${qrShot.cat})</span></div><div class="text-sm text-muted">${qrIdx+1} of ${qrPlayerList.length}</div></div><div class="qr-body">${avatarHTML(p,64,'1.2rem')}<h2 style="margin-top:14px">${p.fn} ${p.ln}</h2><div class="text-sm text-muted mt-1">${p.level} · currently ${cur}★</div><div class="text-sm mt-4 mb-1" style="color:var(--ink-3)">How was their <strong>${qrShot.shot}</strong> today?</div><div class="qr-stars">${[1,2,3,4,5].map(n=>`<span class="qr-star${n<=cur?' lit':''}" onclick="qrRate(${p.id},${n})">★</span>`).join('')}</div><div class="flex gap-2 mt-3 justify-center flex-wrap">${allShotsFlat.slice(0,3).map(s=>`<button class="btn btn-ghost btn-sm" onclick="switchQRShot('${s.cat}','${s.shot}')">${s.shot}</button>`).join('')}</div></div><div class="qr-footer"><button class="btn btn-ghost btn-sm" onclick="qrIdx++;renderQR()">Skip</button><button class="btn btn-primary" onclick="qrIdx++;renderQR()">Next <i class="ti ti-arrow-right"></i></button></div>`;
+}
+function qrRate(pid,v){players[pid].shots[qrShot.cat][qrShot.shot]=v;document.querySelectorAll('.qr-star').forEach((s,i)=>s.classList.toggle('lit',i<v));}
+function switchQRShot(cat,shot){qrShot={cat,shot};renderQR();}
+
+function renderSessions(){$('sessions-list').innerHTML=sessions.map(s=>`<div class="card mb-3" style="padding:0;overflow:hidden"><div class="shot-cat-header" onclick="togAccordion(this)" style="padding:14px 18px"><div><div class="font-medium">${s.name}</div><div class="text-xs text-muted mt-1">${s.date} · ${s.focus} · ${s.players.length} players</div></div><i class="ti ti-chevron-down toggle-icon" style="font-size:14px;color:var(--ink-4);transition:transform 0.2s"></i></div><div class="shot-cat-body" style="padding:12px 18px"><div class="text-sm text-muted">Players: ${s.players.join(', ')||'None logged'}</div></div></div>`).join('')||'<div style="text-align:center;padding:32px;color:var(--ink-4)">No sessions yet</div>';}
+function openNewSessionModal(){showModal(`<h3 class="mb-4">Log a session</h3><div class="form-group"><label>Date</label><input type="date" id="m-sd"></div><div class="form-group"><label>Name</label><input type="text" id="m-sn" placeholder="e.g. Tuesday drills"></div><div class="form-group"><label>Focus</label><select id="m-sf"><option>Footwork</option><option>Clears</option><option>Drops</option><option>Smashes</option><option>Net play</option><option>Match play</option></select></div><div class="form-group"><label>Players attended</label><input type="text" id="m-sp" placeholder="Comma-separated names"></div><div class="flex gap-2 mt-4"><button class="btn btn-primary" onclick="addSession(this)">Save</button><button class="btn btn-ghost" onclick="this.closest('.overlay-backdrop').remove()">Cancel</button></div>`);}
+function addSession(btn){const name=$('m-sn')?.value?.trim();if(!name)return;sessions.unshift({id:Date.now(),date:$('m-sd')?.value||new Date().toISOString().slice(0,10),name,focus:$('m-sf')?.value,players:($('m-sp')?.value||'').split(',').map(x=>x.trim()).filter(Boolean)});btn.closest('.overlay-backdrop').remove();renderSessions();feedItems.unshift({type:'session',pid:-1,text:`${name} session logged`,time:'just now',icon:'ti-calendar',iconBg:'#e8f5e9',iconColor:'#2a5a3a'});}
+
+function renderSquads(){$('squads-list').innerHTML=squads.map(sq=>`<div class="card mb-3" style="padding:0;overflow:hidden"><div class="shot-cat-header" onclick="togAccordion(this)" style="padding:14px 18px"><div><div class="font-medium">${sq.name}</div><div class="text-xs text-muted mt-1">${sq.day} · ${sq.level} · ${sq.members.length} players</div></div><i class="ti ti-chevron-down toggle-icon" style="font-size:14px;color:var(--ink-4);transition:transform 0.2s"></i></div><div class="shot-cat-body" style="padding:14px 18px"><div class="flex flex-wrap gap-2 mb-3">${sq.members.map(id=>{const p=players[id];return`<div class="flex items-center gap-2 py-1 px-2" style="border:1px solid var(--ink-6);border-radius:8px;cursor:pointer;font-size:0.8rem" onclick="openPlayer(${p.id});navTo('view-players','Players','',document.querySelector('[data-view=view-players]'))">${avatarHTML(p,24,'0.7rem')} ${p.fn} ${p.ln}</div>`;}).join('')}</div><div class="flex gap-2 items-center"><select id="add-sq-${sq.id}" style="font-size:0.8rem;padding:5px 8px;flex:1"><option value="">Add player…</option>${players.filter(p=>!sq.members.includes(p.id)).map(p=>`<option value="${p.id}">${p.fn} ${p.ln}</option>`).join('')}</select><button class="btn btn-primary btn-sm" onclick="addToSquad(${sq.id})">Add</button></div></div></div>`).join('')||'<div style="text-align:center;padding:32px;color:var(--ink-4)">No squads yet</div>';}
+function openNewSquadModal(){showModal(`<h3 class="mb-4">Create a squad</h3><div class="form-group"><label>Name</label><input type="text" id="m-sqn" placeholder="e.g. Monday Juniors"></div><div class="form-group"><label>Day</label><select id="m-sqd"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></div><div class="form-group"><label>Level</label><select id="m-sql"><option>beginner</option><option>inter</option><option>advanced</option><option>elite</option><option>mixed</option></select></div><div class="flex gap-2 mt-4"><button class="btn btn-primary" onclick="addSquad(this)">Create</button><button class="btn btn-ghost" onclick="this.closest('.overlay-backdrop').remove()">Cancel</button></div>`);}
+function addSquad(btn){const name=$('m-sqn')?.value?.trim();if(!name)return;squads.push({id:Date.now(),name,day:$('m-sqd')?.value,level:$('m-sql')?.value,members:[]});btn.closest('.overlay-backdrop').remove();renderSquads();}
+function addToSquad(sqid){const sel=$(`add-sq-${sqid}`);const pid=parseInt(sel?.value);if(isNaN(pid))return;const sq=squads.find(s=>s.id===sqid);if(sq&&!sq.members.includes(pid))sq.members.push(pid);renderSquads();}
+
+function setLF(f,el){lbFilter=f;document.querySelectorAll('.lf-btn').forEach(b=>b.classList.remove('active'));if(el)el.classList.add('active');renderLB();}
+function renderLB(){const list=players.filter(p=>lbFilter==='all'||p.level===lbFilter).sort((a,b)=>totalPts(b)-totalPts(a));const max=totalPts(list[0])||1;$('lb-list').innerHTML=list.map((p,i)=>`<div class="lb-row" style="cursor:pointer" onclick="openPlayer(${p.id});navTo('view-players','Players','',document.querySelector('[data-view=view-players]'))"><div style="width:28px;text-align:center;font-size:1.1rem">${i===0?'🥇':i===1?'🥈':i===2?'🥉':`<span class="text-muted text-sm">${i+1}</span>`}</div>${avatarHTML(p,36)}<div style="flex:1;min-width:0"><div class="font-medium text-sm">${p.fn} ${p.ln}</div><div class="flex items-center gap-2 mt-1"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:${Math.round(totalPts(p)/max*100)}%"></div></div>${levelBadgeHTML(p.level)}</div></div><div class="font-semi text-sm text-green">${totalPts(p)}</div></div>`).join('');}
+
+function renderFeed(){$('feed-list').innerHTML=feedItems.map(f=>{const p=f.pid>=0?players[f.pid]:null;return`<div class="feed-item"><div class="feed-dot" style="background:${f.iconBg}">${p?avatarHTML(p,36,'0.7rem'):`<i class="ti ${f.icon}" style="font-size:15px;color:${f.iconColor}"></i>`}</div><div style="flex:1;min-width:0"><div class="text-sm" style="line-height:1.5">${f.text}</div><div class="text-xs text-muted mt-1">${f.time}</div></div></div>`;}).join('');}
+
+renderHome();renderPlayers();renderSessions();renderSquads();renderLB();renderFeed();
+</script>
+</body>
+</html>
